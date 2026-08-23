@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFKipas - Download Portal</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    
+    <style>
+        /* ==================================================
+           DESIGN SYSTEM & VARIABLES
+           ================================================== */
+        :root {
+            --accent-color: #7C5CFF;
+            --accent-glow: rgba(124, 92, 255, 0.35);
+            
+            /* Liquid Glass Tokens */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-bg-hover: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-border-hover: rgba(255, 255, 255, 0.25);
+            --glass-blur: blur(24px) saturate(160%);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 255, 255, 0.02);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+
+            /* Text & Colors */
+            --bg-dark: #08090C;
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --success: #10B981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================================================
+           BACKGROUND LAYER & LIQUID LIGHT
+           ================================================== */
+        .bg-image {
+            position: fixed;
+            inset: 0;
+            background: url('assets/background.jpg') center/cover no-repeat;
+            z-index: -4;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(8, 9, 12, 0.7) 0%, rgba(8, 9, 12, 0.95) 100%);
+            z-index: -3;
+        }
+
+        .blob-container {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+            animation: floatBlob 20s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent-color);
+            top: -50px;
+            left: -50px;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: #3B82F6;
+            bottom: -100px;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            background: #EC4899;
+            top: 40%;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.35; }
+            50% { transform: translate(60px, 40px) scale(1.15); opacity: 0.55; }
+            100% { transform: translate(-40px, 80px) scale(0.9); opacity: 0.35; }
+        }
+
+        .noise-texture {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.015);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ==================================================
+           LIQUID GLASS SYSTEM & COMPONENTS
+           ================================================== */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--glass-shadow);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+        }
+
+        .glass-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--glass-highlight);
+            min-height: 48px;
+        }
+
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--glass-border-hover);
+            transform: translateY(-2px);
+        }
+
+        .glass-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color) 0%, rgba(124, 92, 255, 0.7) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--accent-color) 0%, rgba(124, 92, 255, 0.9) 100%);
+            box-shadow: 0 12px 30px var(--accent-glow);
+        }
+
+        .btn-block { width: 100%; }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .verified-badge {
+            height: 20px;
+            width: auto;
+            vertical-align: middle;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ==================================================
+           LAYOUT & CONTAINER
+           ================================================== */
+        .app-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* Navbar */
+        .glass-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            transition: background 0.3s ease;
+        }
+
+        .glass-nav.scrolled {
+            background: rgba(8, 9, 12, 0.85);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .site-logo-sm { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+        .site-logo { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+        .site-logo-lg { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; }
+
+        .nav-title { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.5px; }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: var(--success);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        /* Hero */
+        .hero-card { padding: 36px; }
+
+        .hero-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-identity h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-tagline {
+            color: var(--text-secondary);
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+
+        /* Content & Grid */
+        .section-title-wrap h2 {
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Download Card */
+        .dl-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dl-card:hover {
+            transform: translateY(-6px);
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-hover);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(124, 92, 255, 0.15);
+        }
+
+        .dl-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .dl-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+        }
+
+        .rec-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--accent-glow);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .dl-card-body h3 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .dl-card-body p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .dl-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .dl-meta span {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* System Status Floating Card */
+        .status-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .status-value { font-weight: 700; font-size: 0.95rem; }
+        .status-divider { width: 1px; height: 30px; background: var(--glass-border); }
+
+        /* Intermediate View Container */
+        .download-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .download-page-card {
+            width: 100%;
+            max-width: 500px;
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            text-align: center;
+        }
+
+        .card-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-title { font-size: 1.5rem; margin-bottom: 6px; }
+        .file-desc { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .meta-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
+        .meta-val { font-size: 0.95rem; font-weight: 700; }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-color);
+            transition: width 0.2s ease;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            background: none;
+            border: none;
+        }
+
+        .back-link:hover { color: var(--text-primary); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            padding-top: 12px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-card {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 90%;
+            max-width: 360px;
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 40%;
+            height: 100%;
+            background: var(--accent-color);
+            animation: loadingAnim 1.5s infinite ease-in-out;
+        }
+
+        @keyframes loadingAnim {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+
+        .loading-text { font-size: 0.75rem; letter-spacing: 2px; color: var(--text-secondary); }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            box-shadow: var(--glass-shadow);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes toastIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .text-accent { color: var(--accent-color); }
+        .text-success { color: var(--success); }
+
+        /* Responsive Mobile Layout */
+        @media (max-width: 900px) {
+            .download-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .app-wrapper { padding: 16px; gap: 20px; }
+            .download-grid { grid-template-columns: 1fr; }
+            
+            .hero-header { flex-direction: column; text-align: center; }
+            .title-wrap { justify-content: center; }
+            .status-card { flex-direction: column; gap: 16px; }
+            .status-divider { width: 100%; height: 1px; }
+            
+            .glass-card {
+                border-radius: 20px;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            }
+
+            .toast-container { left: 16px; right: 16px; bottom: 16px; }
+            .toast { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div class="noise-texture"></div>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="glass-card loading-card">
+            <img id="load-logo" src="" alt="Logo" class="site-logo">
+            <div class="brand-title">
+                <span id="load-site-name"></span>
+                <img id="load-verified" src="" alt="Verified" class="verified-badge hidden">
+            </div>
+            <div class="loading-bar"><div class="loading-progress"></div></div>
+            <span class="loading-text">INITIALIZING...</span>
+        </div>
+    </div>
+
+    <div class="app-wrapper">
+        <nav class="glass-nav">
+            <div class="nav-brand">
+                <img id="nav-logo" src="" alt="Logo" class="site-logo-sm">
+                <span id="nav-site-name" class="nav-title"></span>
+            </div>
+            <div class="nav-status">
+                <span class="status-indicator"></span>
+                <span class="status-text">ONLINE</span>
+            </div>
+        </nav>
+
+        <div id="home-view" class="view-container">
+            <header class="hero-section">
+                <div class="glass-card hero-card">
+                    <div class="hero-header">
+                        <img id="hero-logo" src="" alt="Logo" class="site-logo-lg">
+                        <div class="hero-identity">
+                            <div class="title-wrap">
+                                <h1 id="hero-site-name"></h1>
+                                <img id="hero-verified" src="" alt="Verified" class="verified-badge hidden">
+                            </div>
+                            <p id="hero-tagline" class="hero-tagline"></p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-section" style="margin-top: 32px;">
+                <div class="section-title-wrap">
+                    <h2>AVAILABLE DOWNLOADS</h2>
+                </div>
+                <div id="download-grid" class="download-grid"></div>
+            </main>
+
+            <section class="status-section" style="margin-top: 32px;">
+                <div class="glass-card status-card">
+                    <div class="status-item">
+                        <div class="status-label">
+                            <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.88L6.46 12.35l1.41-1.41L11 14.05l6.13-6.13 1.41 1.41L11 16.88z"/></svg>
+                            <span>SYSTEM STATUS</span>
+                        </div>
+                        <span class="status-value text-success">ONLINE</span>
+                    </div>
+                    <div class="status-divider"></div>
+                    <div class="status-item">
+                        <div class="status-label">
+                            <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            <span>SERVICE</span>
+                        </div>
+                        <span class="status-value">OPERATIONAL</span>
+                    </div>
+                    <div class="status-divider"></div>
+                    <div class="status-item">
+                        <div class="status-label">
+                            <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+                            <span>VERSION</span>
+                        </div>
+                        <span id="sys-version" class="status-value"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="download-view" class="view-container download-view hidden">
+            <div class="glass-card download-page-card">
+                <div class="card-brand">
+                    <img id="dl-logo" src="" alt="Logo" class="site-logo">
+                    <div class="title-wrap">
+                        <h2 id="dl-site-name"></h2>
+                        <img id="dl-verified" src="" alt="Verified" class="verified-badge hidden">
+                    </div>
+                </div>
+
+                <div class="file-details">
+                    <h1 id="file-title" class="file-title">Preparing...</h1>
+                    <p id="file-desc" class="file-desc"></p>
+                    
+                    <div class="meta-grid">
+                        <div class="meta-box">
+                            <span class="meta-label">VERSION</span>
+                            <span id="file-version" class="meta-val">-</span>
+                        </div>
+                        <div class="meta-box">
+                            <span class="meta-label">FILE SIZE</span>
+                            <span id="file-size" class="meta-val">-</span>
+                        </div>
+                        <div class="meta-box">
+                            <span class="meta-label">FORMAT</span>
+                            <span id="file-type" class="meta-val">-</span>
+                        </div>
+                        <div class="meta-box">
+                            <span class="meta-label">STATUS</span>
+                            <span id="file-status" class="meta-val text-accent">Preparing</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="download-action-area">
+                    <div class="progress-container">
+                        <div id="progress-bar" class="progress-bar-fill"></div>
+                    </div>
+                    <button id="btn-start-download" class="glass-btn btn-primary btn-block" disabled>
+                        <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                        <span id="btn-text">PLEASE WAIT...</span>
+                    </button>
+                </div>
+
+                <button class="back-link" onclick="switchView('home')">
+                    <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    Return to Home
+                </button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>&copy; <span id="footer-year"></span> <span id="footer-dev"></span>. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        /* ==================================================
+           CONFIGURATIONS (ACODE EDITABLE)
+           ================================================== */
+        const THEME = {
+            accent: "#7C5CFF"
+        };
+
+        const SITE_CONFIG = {
+            name: "Zvvvxxr",
+            tagline: "Fast and simple downloads",
+            logo: "https://oceanslinkupl.rf.gd/uploads/8c2edc9f59574a09be8e5df0f732880b.jpg",
+            verifiedBadge: "",
+            background: "assets/background.jpg",
+            version: "2.0.0",
+            developer: "Zvvvxxr"
+        };
+
+        const DOWNLOADS = [
+            {
+                id: 1,
+                title: "Local Config",
+                description: "Recommended config file package",
+                version: "OB54",
+                size: "JSON",
+                type: "JSON",
+                recommended: true,
+                intermediate: true,
+                url: "https://www.mediafire.com/file/7solw6gfetbm7xv/localconfig.json/file"
+            },
+            {
+                id: 2,
+                title: "Verifikasi UID",
+                description: "https://ffkipas.my.id/verifyuid",
+                version: "OB54",
+                size: "WEB",
+                type: "URL",
+                recommended: false,
+                intermediate: false,
+                url: "https://ffkipas.my.id/verifyuid"
+            },
+            {
+                id: 3,
+                title: "Dashboard Panel",
+                description: "Direct access to management dashboard",
+                version: "OB54",
+                size: "WEB",
+                type: "URL",
+                recommended: false,
+                intermediate: false,
+                url: "https://ffkipas.my.id/panel/"
+            }
+        ];
+
+        /* ==================================================
+           APPLICATION ENGINE
+           ================================================== */
+        let prepInterval = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            applyTheme();
+            initGlobalData();
+            renderDownloadCards();
+
+            // Simulate Loading Screen Initialization
+            const loadingScreen = document.getElementById("loading-screen");
+            if (loadingScreen) {
+                setTimeout(() => {
+                    loadingScreen.style.opacity = "0";
+                    loadingScreen.style.visibility = "hidden";
+                    showToast("System Ready");
+                }, 800);
+            }
+        });
+
+        function applyTheme() {
+            document.documentElement.style.setProperty('--accent-color', THEME.accent);
+            document.documentElement.style.setProperty('--accent-glow', `${THEME.accent}55`);
+        }
+
+        function initGlobalData() {
+            // Navbar Scroll Effect
+            const nav = document.querySelector(".glass-nav");
+            if (nav) {
+                window.addEventListener("scroll", () => {
+                    if (window.scrollY > 20) nav.classList.add("scrolled");
+                    else nav.classList.remove("scrolled");
+                });
+            }
+
+            // Populate Static Global Branding
+            bindBrandingData("nav-logo", "nav-site-name", null);
+            bindBrandingData("hero-logo", "hero-site-name", "hero-verified");
+            bindBrandingData("load-logo", "load-site-name", "load-verified");
+            bindBrandingData("dl-logo", "dl-site-name", "dl-verified");
+
+            const taglineEl = document.getElementById("hero-tagline");
+            if (taglineEl) taglineEl.textContent = SITE_CONFIG.tagline;
+
+            document.getElementById("footer-year").textContent = new Date().getFullYear();
+            document.getElementById("footer-dev").textContent = SITE_CONFIG.developer;
+            document.getElementById("sys-version").textContent = SITE_CONFIG.version;
+        }
+
+        function bindBrandingData(logoId, nameId, badgeId) {
+            const logoEl = document.getElementById(logoId);
+            const nameEl = document.getElementById(nameId);
+            const badgeEl = document.getElementById(badgeId);
+
+            if (logoEl) logoEl.src = SITE_CONFIG.logo;
+            if (nameEl) nameEl.textContent = SITE_CONFIG.name;
+            if (badgeEl && SITE_CONFIG.verifiedBadge !== "") {
+                badgeEl.src = SITE_CONFIG.verifiedBadge;
+                badgeEl.classList.remove("hidden");
+            }
+        }
+
+        function renderDownloadCards() {
+            const grid = document.getElementById("download-grid");
+            if (!grid) return;
+
+            grid.innerHTML = "";
+
+            DOWNLOADS.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "glass-card dl-card";
+
+                const svgFileIcon = `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>`;
+                const svgDownloadIcon = `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>`;
+
+                card.innerHTML = `
+                    <div class="dl-card-header">
+                        <div class="dl-card-icon">${svgFileIcon}</div>
+                        ${item.recommended ? `<span class="rec-badge">RECOMMENDED</span>` : ""}
+                    </div>
+                    <div class="dl-card-body">
+                        <h3>${item.title}</h3>
+                        <p>${item.description}</p>
+                        <div class="dl-meta">
+                            <span>${item.version}</span>
+                            <span>${item.size}</span>
+                            <span>${item.type}</span>
+                        </div>
+                    </div>
+                    <button class="glass-btn ${item.recommended ? 'btn-primary' : ''} btn-block" onclick="handleDownloadClick(${item.id})">
+                        ${svgDownloadIcon}
+                        <span>DOWNLOAD</span>
+                    </button>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function handleDownloadClick(id) {
+            const item = DOWNLOADS.find(d => d.id === id);
+            if (!item) return;
+
+            if (item.intermediate) {
+                showToast("Opening download page...");
+                setTimeout(() => {
+                    setupDownloadView(item);
+                    switchView('download');
+                }, 400);
+            } else {
+                showToast("Opening direct link...");
+                setTimeout(() => {
+                    window.open(item.url, "_blank");
+                }, 500);
+            }
+        }
+
+        function switchView(viewName) {
+            const homeView = document.getElementById("home-view");
+            const downloadView = document.getElementById("download-view");
+
+            if (viewName === 'download') {
+                homeView.classList.add("hidden");
+                downloadView.classList.remove("hidden");
+                window.scrollTo(0, 0);
+            } else {
+                if (prepInterval) clearInterval(prepInterval);
+                downloadView.classList.add("hidden");
+                homeView.classList.remove("hidden");
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function setupDownloadView(item) {
+            document.getElementById("file-title").textContent = item.title;
+            document.getElementById("file-desc").textContent = item.description;
+            document.getElementById("file-version").textContent = item.version;
+            document.getElementById("file-size").textContent = item.size;
+            document.getElementById("file-type").textContent = item.type;
+
+            const progressBar = document.getElementById("progress-bar");
+            const statusText = document.getElementById("file-status");
+            const actionBtn = document.getElementById("btn-start-download");
+            const btnText = document.getElementById("btn-text");
+
+            // Reset UI States
+            progressBar.style.width = "0%";
+            statusText.textContent = "Preparing";
+            statusText.className = "meta-val text-accent";
+            btnText.textContent = "PLEASE WAIT...";
+            actionBtn.disabled = true;
+
+            showToast("Preparing download");
+
+            let progress = 0;
+            if (prepInterval) clearInterval(prepInterval);
+
+            prepInterval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+
+                if (progress >= 100) {
+                    clearInterval(prepInterval);
+                    statusText.textContent = "Ready";
+                    statusText.className = "meta-val text-success";
+                    btnText.textContent = "START DOWNLOAD";
+                    actionBtn.disabled = false;
+                    
+                    showToast("Download ready");
+
+                    actionBtn.onclick = () => {
+                        showToast("Opening download");
+                        window.location.href = item.url;
+                    };
+                }
+            }, 100);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                toast.style.transition = "all 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
